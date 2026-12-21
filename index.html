@@ -105,7 +105,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:13.5px;padd
 const RC=['#0b6e4f','#1f5aa6','#f2b705','#c8102e'],TC=['#fff','#fff','#3a2c00','#fff'];
 const T={ko:{
  tagline:'길이 언 날, 대전의 버스와 도로를 미리 알려 드립니다',
- now:'지금 날씨',replay:'2026-02-24 12시 재현',custom:'직접 조절',
+ now:'지금 날씨',replay:'지난겨울 가장 심했던 날 재현 (2026-02-24 12시)',custom:'직접 조절',
  temp:'기온',precip:'눈·비',rh:'습도',hour:'시각',p_none:'없음',p_wet:'앞선 24시간에 비',p_24:'앞선 24시간에 눈·언 비',p_now:'지금 눈·언 비',
  condLabel:'AI가 본 결빙 조건',verdict:['지금 대전 도로는 얼 조건이 아닙니다','젖은 길이 차가워지고 있습니다. 그늘진 오르막을 조심하세요','그늘과 오르막부터 얼 수 있습니다. 결빙 사고 위험이 높아질 수 있습니다','길이 얼 조건입니다. 버스가 정류장을 건너뛰고 결빙 사고 위험이 높아질 수 있습니다'],topCap:'출퇴근 시간 버스 승차가 많은 결빙 구간과 결빙 사고 위험 (승차: 2026-02-10 평일, 국토부 합성데이터)',all:'대전 전체',bus:'버스 이용자',drive:'운전자',notice:'공지와 AI',
  risk:['낮음','다소 높음','높음','매우 높음'],riskOf:'결빙 사고 위험',ex:'시연 예시',top:'출퇴근 버스 승차가 많은 결빙 구간',ride:(s)=>`출퇴근 시간(7~9시, 17~19시) 버스 승차 ${s.commute.toLocaleString()}건, 하루 ${s.daily.toLocaleString()}건 (2026-02-10 평일, 국토부 합성데이터, 정류장·노선 ${s.pairs}쌍 가운데 ${s.pairs_found}쌍)`,busChg:'버스 노선 변경 (2026-02-24 공지)',secStops:'이 구간의 정류장과 대신 탈 정류장',none800:'800m 안에 없음',
@@ -123,7 +123,7 @@ const T={ko:{
  foot:`<b>AI의 몫</b> 사람이 쓴 결빙 공지를 정류장 목록으로 풀고, 구간마다 얼기 쉬운 정도와 날씨 조건의 단계를 판단했습니다(Claude, 제작 시점). 지난겨울 결빙 공지 11일과 시간별 날씨로 맞춰 본 결과는 '공지와 AI' 탭에 있습니다. 한 겨울의 자료입니다. 실제 서비스에서는 로컬 LLM 등이 새 공지와 예보를 읽어 실시간으로 예측할 수 있습니다.<br><b>출처</b> 대전버스운송사업조합 공지사항, 대전광역시 노선정보조회(공공데이터포털), 국토교통부 노선별 경유 정류장별 이용량(합성데이터), Open-Meteo(날씨·고도), OpenStreetMap, 통계청 행정구역 경계(southkorea-maps, 2013), Claude Code. 대체 정류장의 버스가 그날 실제로 왔는지는 확인하지 못했습니다.`
 },en:{
  tagline:'On icy days in Daejeon: which buses skip your stop and which roads may freeze',
- now:'Live weather',replay:'Replay 24 Feb 2026, 12:00',custom:'Adjust',
+ now:'Live weather',replay:'Replay last winter\'s worst day (24 Feb 2026, 12:00)',custom:'Adjust',
  temp:'Temp',precip:'Snow / rain',rh:'Humidity',hour:'Hour',p_none:'None',p_wet:'Rain in the last 24 h',p_24:'Snow or freezing rain in the last 24 h',p_now:'Snow or freezing rain now',
  condLabel:'Icing conditions (AI)',verdict:['Daejeon roads are not in icing conditions right now','Wet roads are cooling down. Take care on shaded uphill sections','Shaded and uphill sections may freeze. Ice may raise crash risk','Icing conditions. Buses may skip stops and ice may raise crash risk'],topCap:'Icy sections with the most commuter bus boardings, with ice-related crash risk (boardings: weekday 10 Feb 2026, synthetic data from MOLIT)',all:'All Daejeon',bus:'Bus riders',drive:'Drivers',notice:'Notice and AI',
  risk:['Low','Slightly raised','Raised','High'],riskOf:'Ice-related crash risk',ex:'Demo examples',top:'Icy sections with the most commuter bus boardings',ride:(s)=>`${s.commute.toLocaleString()} bus boardings in commute hours (7–9, 17–19), ${s.daily.toLocaleString()} per day (weekday 10 Feb 2026, synthetic data from MOLIT, ${s.pairs_found} of ${s.pairs} stop-route pairs matched)`,busChg:'Bus service changes (notice of 24 Feb 2026, Korean)',secStops:'Stops in this section and where to board instead',none800:'none within 800 m',
