@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>얼었슈! | 대전 결빙 버스·도로 안내</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+/* 색: 한국 도로 표지판(Trip_Road_Alert와 같은 값). 녹색 = 안내, 노랑 = 주의, 빨강 = 규제, 파랑 = 일반 안내 */
+:root{--paper:#ffffff;--ink:#2b2f33;--text:#2b2f33;--muted:#5f6870;--proj:#0b6e4f;--proj-text:#0b6e4f;--rule:#d5d9d3;--panel:#eef0ec;--card-line:#d5d9d3;--caution:#f2b705;--caution-ink:#3a2c00;--warning:#c8102e;--info:#1f5aa6;--sign:'Do Hyeon','IBM Plex Sans KR','Malgun Gothic',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--panel);color:var(--text);font-family:'IBM Plex Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;font-size:15px;line-height:1.55}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--rule);background:var(--paper)}
+header .wrap{display:flex;align-items:baseline;gap:14px;padding-top:14px;padding-bottom:12px;flex-wrap:wrap}
+h1{margin:0;font-size:30px;color:var(--proj);font-family:var(--sign);font-weight:400}
+.sub{color:var(--muted);flex:1;min-width:200px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--paper);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on{background:var(--proj-text);color:#fff}
+.cond{padding:12px 0 0}
+.plate{border-radius:8px;padding:14px 18px;margin-top:10px}
+.plate .hl{display:flex;align-items:center;gap:12px;font-family:var(--sign);font-size:25px;line-height:1.25}
+.plate .mark{display:grid;place-items:center;width:34px;height:34px;border:2px solid currentColor;border-radius:50%;flex:none;font-size:19px}
+.plate dl{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0 0;opacity:.92}
+.plate dl div{display:flex;gap:5px;align-items:baseline}.plate dt{font-size:12.5px}.plate dd{margin:0;font-family:var(--sign);font-size:17px}
+.plate ol{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.plate li{min-width:0}
+.plate ol button{width:100%;text-align:left;border:0;border-radius:5px;background:rgba(0,0,0,.12);color:inherit;padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.plate ol button:hover{background:rgba(0,0,0,.2)}.plate ol b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plate ol span{font-family:var(--sign);white-space:nowrap;font-size:14px}
+.plate .cap{font-size:12.5px;margin-top:10px;opacity:.9}
+.plate .ah{margin-top:8px;font-size:14px}
+.cond .row{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+.read{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink)}
+.read b{font-size:18px}
+.lvl{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-weight:700}
+.sliders{display:none;gap:8px 16px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sliders.on{display:flex}
+.sliders label{display:flex;gap:6px;align-items:center}
+.ahead{color:var(--muted);margin-top:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0 4px}
+.chip{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:5px 13px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-top:8px}
+.tabs button{border:0;background:none;padding:10px 16px;cursor:pointer;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--proj-text);border-bottom-color:var(--proj)}
+.grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:14px 0}
+#map{height:560px;border:1px solid var(--card-line);border-radius:8px}
+#list{max-height:560px;overflow:auto;border:1px solid var(--card-line);border-radius:8px;background:var(--paper)}
+.grp{padding:8px 12px;background:var(--panel);font-weight:700;color:var(--ink);border-top:1px solid var(--card-line);display:flex;justify-content:space-between;gap:8px}
+.grp:first-child{border-top:0}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--card-line);background:var(--paper);padding:9px 12px;cursor:pointer}
+.item:hover,.item.on{background:#e3efe9}
+.item small{display:block;color:var(--muted)}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0 0;color:var(--muted)}
+.card{border:1px solid var(--card-line);border-radius:8px;padding:16px;margin:0 0 16px;background:var(--paper)}
+.card h2{margin:0 0 6px;font-size:20px;color:var(--ink)}
+.card h3{margin:14px 0 4px;font-size:15px;color:var(--proj-text)}
+.quote{background:var(--panel);border-radius:6px;padding:8px 12px;margin:6px 0}
+.alt{border:1px solid var(--card-line);border-radius:6px;padding:8px 12px;margin:6px 0}
+.alt b{color:var(--ink)}
+.no{color:var(--warning);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+pre{white-space:pre-wrap;margin:0;font:inherit;background:var(--panel);padding:12px;border-radius:6px;max-height:520px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--card-line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700}
+.note{color:var(--muted);font-size:13.5px}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:13.5px;padding:14px 0 30px;margin-top:10px}
+.empty{padding:16px;color:var(--muted)}
+@media(max-width:820px){.plate ol{grid-template-columns:1fr}.plate .hl{font-size:21px}.grid,.two{grid-template-columns:1fr}#map{height:360px}#list{max-height:340px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="brand">얼었슈!</h1>
+  <div class="sub" id="tagline"></div>
+  <div class="seg" id="lang"><button data-l="ko" class="on">한국어</button><button data-l="en">English</button></div>
+</div></header>
+
+<section class="cond"><div class="wrap">
+  <div class="row">
+    <div class="seg" id="mode"></div>
+  </div>
+  <div class="sliders" id="sliders"></div>
+  <div id="verdict"></div>
+</div></section>
+
+<div class="wrap">
+  <div class="bar" id="gu"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="ex" id="ex"></div>
+  <div class="grid" id="grid"><div id="list"></div><div id="map"></div></div>
+  <div id="detail"></div>
+  <div id="noticeTab" style="display:none"></div>
+</div>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="data/app.js"></script>
+<script>
+const RC=['#0b6e4f','#1f5aa6','#f2b705','#c8102e'],TC=['#fff','#fff','#3a2c00','#fff'];
+const T={ko:{
+ tagline:'길이 언 날, 대전의 버스와 도로를 미리 알려 드립니다',
+ now:'지금 날씨',replay:'2026-02-24 12시 재현',custom:'직접 조절',
+ temp:'기온',precip:'눈·비',rh:'습도',hour:'시각',p_none:'없음',p_wet:'앞선 24시간에 비',p_24:'앞선 24시간에 눈·언 비',p_now:'지금 눈·언 비',
+ condLabel:'AI가 본 결빙 조건',verdict:['지금 대전 도로는 얼 조건이 아닙니다','젖은 길이 차가워지고 있습니다. 그늘진 오르막을 조심하세요','그늘과 오르막부터 얼 수 있습니다. 결빙 사고 위험이 높아질 수 있습니다','길이 얼 조건입니다. 버스가 정류장을 건너뛰고 결빙 사고 위험이 높아질 수 있습니다'],topCap:'출퇴근 시간 버스 승차가 많은 결빙 구간과 결빙 사고 위험 (승차: 2026-02-10 평일, 국토부 합성데이터)',all:'대전 전체',bus:'버스 이용자',drive:'운전자',notice:'공지와 AI',
+ risk:['낮음','다소 높음','높음','매우 높음'],riskOf:'결빙 사고 위험',ex:'시연 예시',top:'출퇴근 버스 승차가 많은 결빙 구간',ride:(s)=>`출퇴근 시간(7~9시, 17~19시) 버스 승차 ${s.commute.toLocaleString()}건, 하루 ${s.daily.toLocaleString()}건 (2026-02-10 평일, 국토부 합성데이터, 정류장·노선 ${s.pairs}쌍 가운데 ${s.pairs_found}쌍)`,busChg:'버스 노선 변경 (2026-02-24 공지)',secStops:'이 구간의 정류장과 대신 탈 정류장',none800:'800m 안에 없음',
+ confirmed:'공지로 확인: 서지 않음',pred:['정상 운행 예상','건너뛸 수 있음(낮음)','건너뛸 수 있음','건너뛸 가능성 높음'],
+ stopTitleC:(r)=>`${r}번은 지금 이 정류장에 서지 않습니다`,stopTitleP:(r)=>`${r}번이 이 정류장을 건너뛸지에 대한 AI 예측`,
+ noticeLine:'공지의 해당 문장',aiFix:'AI가 바로잡은 것',wait:(m,i)=>`모르고 기다리면 평균 ${m}분쯤을 잃습니다(배차간격 ${i}분의 절반, 계산값).`,
+ alt:'대신 탈 정류장',altNote:'공지에 나오지 않은 노선만, 공지에 나온 정류장은 빼고 찾았습니다. 거리는 직선 거리입니다.',
+ both:'건너편 정류장 포함',noAlt:'800m 안에 탈 수 있는 정류장이 없습니다. 언 길을 걸어 나가지 마세요.',int:(i)=>`${i}분 간격`,m:(m)=>`직선 ${m}m`,
+ secReason:(s)=>`고도 ${s.ele_min}~${s.ele_max}m · 지난겨울 결빙 공지 ${s.days_total}일 가운데 ${s.days}일(노선 기준) · 2월 24일 공지 ${s.slots_total}번 가운데 ${s.slots}번 · 버스 ${s.routes.join(', ')}번`,
+ driveTitle:'결빙으로 사고 위험이 높아질 수 있는 구간',driveNote:'지난겨울 길이 얼어 버스가 다니지 못한 구간입니다. 블랙아이스가 있다고 단정하지 않습니다. 지금 날씨에서 결빙으로 사고 위험이 높아질 가능성을 AI가 예측해 알려 드립니다. 사고 통계로 확인한 값은 아닙니다.',
+ nothing:'이 구에는 해당하는 곳이 없습니다.',orig:'공지 원문 (2026-02-24 12시, 대전버스운송사업조합)',parsed:'AI가 미리 읽은 결과 (Claude, 제작 시점)',
+ route:'노선',line:'공지 문장',found:'찾은 정류장',fix:'바로잡은 것',rules:'AI가 정한 결빙 조건의 단계',bt:'지난겨울 자료로 맞춰 본 결과',btText:(x)=>`지난겨울 ${x.winter_days}일(2025-12 ~ 2026-02)의 시간별 날씨에 이 기준을 넣으면 3단계인 날이 ${x.l3_days}일입니다. 실제 결빙 공지가 난 ${x.total}일 가운데 ${x.hit}일을 잡았고, 노선 4개 이상이 걸린 ${x.big_total}일은 ${x.big_hit}일 모두 잡았습니다. 3단계였지만 공지가 없던 날이 ${x.false}일, 놓친 날이 ${x.total-x.hit}일(노선 1~2개만 걸린 날)입니다.`,btDate:'공지 날',btN:'걸린 노선',btL:'그날 AI 단계(최고)',
+ ahead:(h,l)=>`앞으로 24시간 가운데 가장 조심할 때: ${h} · ${l}`,aheadNone:'앞으로 24시간 동안 얼 조건이 보이지 않습니다.',wfail:'실시간 날씨를 받지 못했습니다. 재현이나 직접 조절을 써 주세요.',
+ clickHint:'왼쪽 목록에서 정류장이나 구간을 고르세요.',
+ foot:`<b>AI의 몫</b> 사람이 쓴 결빙 공지를 정류장 목록으로 풀고, 구간마다 얼기 쉬운 정도와 날씨 조건의 단계를 판단했습니다(Claude, 제작 시점). 지난겨울 결빙 공지 11일과 시간별 날씨로 맞춰 본 결과는 '공지와 AI' 탭에 있습니다. 한 겨울의 자료입니다. 실제 서비스에서는 로컬 LLM 등이 새 공지와 예보를 읽어 실시간으로 예측할 수 있습니다.<br><b>출처</b> 대전버스운송사업조합 공지사항, 대전광역시 노선정보조회(공공데이터포털), 국토교통부 노선별 경유 정류장별 이용량(합성데이터), Open-Meteo(날씨·고도), OpenStreetMap, 통계청 행정구역 경계(southkorea-maps, 2013), Claude Code. 대체 정류장의 버스가 그날 실제로 왔는지는 확인하지 못했습니다.`
+},en:{
+ tagline:'On icy days in Daejeon: which buses skip your stop and which roads may freeze',
+ now:'Live weather',replay:'Replay 24 Feb 2026, 12:00',custom:'Adjust',
+ temp:'Temp',precip:'Snow / rain',rh:'Humidity',hour:'Hour',p_none:'None',p_wet:'Rain in the last 24 h',p_24:'Snow or freezing rain in the last 24 h',p_now:'Snow or freezing rain now',
+ condLabel:'Icing conditions (AI)',verdict:['Daejeon roads are not in icing conditions right now','Wet roads are cooling down. Take care on shaded uphill sections','Shaded and uphill sections may freeze. Ice may raise crash risk','Icing conditions. Buses may skip stops and ice may raise crash risk'],topCap:'Icy sections with the most commuter bus boardings, with ice-related crash risk (boardings: weekday 10 Feb 2026, synthetic data from MOLIT)',all:'All Daejeon',bus:'Bus riders',drive:'Drivers',notice:'Notice and AI',
+ risk:['Low','Slightly raised','Raised','High'],riskOf:'Ice-related crash risk',ex:'Demo examples',top:'Icy sections with the most commuter bus boardings',ride:(s)=>`${s.commute.toLocaleString()} bus boardings in commute hours (7–9, 17–19), ${s.daily.toLocaleString()} per day (weekday 10 Feb 2026, synthetic data from MOLIT, ${s.pairs_found} of ${s.pairs} stop-route pairs matched)`,busChg:'Bus service changes (notice of 24 Feb 2026, Korean)',secStops:'Stops in this section and where to board instead',none800:'none within 800 m',
+ confirmed:'Confirmed by notice: not served',pred:['Normal service expected','May be skipped (low)','May be skipped','Likely to be skipped'],
+ stopTitleC:(r)=>`Bus ${r} is not serving this stop right now`,stopTitleP:(r)=>`AI forecast: will bus ${r} skip this stop?`,
+ noticeLine:'Line in the official notice (Korean)',aiFix:'Corrected by AI',wait:(m,i)=>`If you wait without knowing, you lose about ${m} min on average (half of the ${i}-min headway, calculated).`,
+ alt:'Where to catch a bus instead',altNote:'Only routes not named in the notice, excluding stops named in it. Distances are straight-line.',
+ both:'both sides of the road',noAlt:'No usable stop within 800 m. Please do not walk out along the icy road.',int:(i)=>`every ${i} min`,m:(m)=>`${m} m straight-line`,
+ secReason:(s)=>`Elevation ${s.ele_min}–${s.ele_max} m · its bus routes appeared on ${s.days} of ${s.days_total} ice-notice days last winter · in ${s.slots} of ${s.slots_total} updates on 24 Feb · bus ${s.routes.join(', ')}`,
+ driveTitle:'Sections where ice may raise crash risk',driveNote:'Sections where buses could not run last winter because the road froze. We do not claim black ice is present. This is an AI forecast of how likely ice is to raise crash risk in the current weather. It is not based on crash statistics.',
+ nothing:'Nothing listed in this district.',orig:'Original notice (24 Feb 2026, 12:00, Daejeon Bus Association)',parsed:'Read in advance by AI (Claude, at build time)',
+ route:'Route',line:'Notice line',found:'Stops found',fix:'Corrected',rules:'Icing condition levels set by AI',bt:'Checked against last winter',btText:(x)=>`Applied to hourly weather for the ${x.winter_days} days of last winter (Dec 2025 – Feb 2026), these rules give level 3 on ${x.l3_days} days. They catch ${x.hit} of the ${x.total} days with a real ice notice, including all ${x.big_hit} of the ${x.big_total} days when four or more routes were affected. ${x.false} level-3 days had no notice, and ${x.total-x.hit} notice days were missed (days with only one or two routes affected).`,btDate:'Notice day',btN:'Routes affected',btL:'AI level that day (max)',
+ ahead:(h,l)=>`Most risky time in the next 24 h: ${h} · ${l}`,aheadNone:'No icing conditions expected in the next 24 hours.',wfail:'Could not load live weather. Use Replay or Adjust.',
+ clickHint:'Pick a stop or a section from the list.',
+ foot:`<b>What AI does</b> It turned a hand-written ice notice into a list of stops, and judged how easily each section freezes and how risky the weather is (Claude, at build time). How it fared against last winter's 11 ice-notice days is shown under 'Notice and AI'. It rests on one winter of data. In a real service a local LLM could read new notices and forecasts and predict in real time.<br><b>Sources</b> Daejeon Bus Association notices, Daejeon route information (data.go.kr), MOLIT stop-level ridership (synthetic data), Open-Meteo (weather, elevation), OpenStreetMap, district boundaries (southkorea-maps, 2013), Claude Code. We could not confirm that buses at the alternative stops actually ran that day.`
+}};
+const S={lang:'ko',mode:'now',gu:'all',tab:'bus',sel:null,c:{t:5,p:'none',rh:60,hour:12},live:null,ahead:null,wfail:false};
+const REPLAY={t:-0.4,p:'now',rh:91,hour:12}; // Open-Meteo 과거 자료, 대전 2026-02-24 12:00 (강수 2.1mm, 적설 1.47cm)
+let D,map,layers={};
+const t=k=>T[S.lang][k];
+const nm=o=>S.lang==='en'?(o.en||o.name):o.name;
+const guName=g=>{const x=D.gu.find(v=>v.ko===g);return S.lang==='en'?x.en:x.ko};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function level(c){const pn=c.p==='now',p24=pn||c.p==='24',wet=c.p!=='none'; // tools/history.py와 같은 기준
+  if((c.t<=1&&pn)||(c.t<=0&&p24))return 3;
+  if((c.t<=2&&p24)||(c.t<=0&&wet))return 2;
+  if(c.t<=4&&(wet||c.rh>=85))return 1;return 0}
+const cond=()=>S.mode==='replay'?REPLAY:(S.mode==='now'&&S.live?S.live:S.c);
+const risk=s=>{const c=level(cond());return c===0?0:Math.max(0,Math.min(3,c+s.ai.v-2))};
+const sec=id=>D.sections.find(s=>s.id===id);
+const tag=(r,txt)=>`<span class="tag" style="background:${RC[r]};color:${TC[r]}">${esc(txt)}</span>`;
+
+function renderHead(){
+  document.documentElement.lang=S.lang;
+  document.getElementById('tagline').textContent=t('tagline');
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
+  document.getElementById('mode').innerHTML=['now','replay','custom'].map(m=>`<button data-m="${m}" class="${S.mode===m?'on':''}">${t(m)}</button>`).join('');
+  const c=cond(),L=level(c),lv=D.matrix.levels[L];
+  const ptxt={none:t('p_none'),wet:t('p_wet'),'24':t('p_24'),now:t('p_now')}[c.p];
+  const tone=L===3?['var(--warning)','#fff','\u26A0']:L>=1?['var(--caution)','var(--caution-ink)','!']:['var(--proj)','#fff','\u2713'];
+  const tops3=D.sections.filter(x=>x.rank).sort((a,b)=>a.rank-b.rank);
+  const ah=S.mode==='now'&&S.ahead?(S.ahead.l>0?t('ahead')(S.ahead.h,(S.lang==='en'?D.matrix.levels[S.ahead.l].en:D.matrix.levels[S.ahead.l].ko)):t('aheadNone')):'';
+  document.getElementById('verdict').innerHTML=(S.mode==='now'&&S.wfail&&!S.live)?`<div class="plate" style="background:var(--info);color:#fff">${t('wfail')}</div>`:
+   `<section class="plate" style="background:${tone[0]};color:${tone[1]}"><div class="hl"><span class="mark">${tone[2]}</span><span>${t('verdict')[L]}</span></div>
+    <dl><div><dt>${t('temp')}</dt><dd>${c.t.toFixed(1)}℃</dd></div><div><dt>${t('precip')}</dt><dd>${ptxt}</dd></div><div><dt>${t('rh')}</dt><dd>${Math.round(c.rh)}%</dd></div><div><dt>${t('hour')}</dt><dd>${c.hour}:00</dd></div><div><dt>${t('condLabel')}</dt><dd>${L} · ${esc(S.lang==='en'?lv.en:lv.ko)}</dd></div></dl>
+    ${ah?`<div class="ah">${esc(ah)}</div>`:''}
+    ${tops3.length?`<div class="cap">${t('topCap')}</div><ol>${tops3.map(x=>`<li><button data-top="${x.id}"><b>${x.rank}. ${esc(nm(x))}</b><span>${t('risk')[risk(x)]} · ${x.routes.join(', ')}</span></button></li>`).join('')}</ol>`:''}</section>`;
+  const sl=document.getElementById('sliders');sl.classList.toggle('on',S.mode==='custom');
+  sl.innerHTML=`<label>${t('temp')} <input type="range" id="st" min="-10" max="10" step="0.5" value="${S.c.t}"></label>
+   <label>${t('precip')} <select id="sp">${['none','wet','24','now'].map(v=>`<option value="${v}" ${S.c.p===v?'selected':''}>${{none:t('p_none'),wet:t('p_wet'),'24':t('p_24'),now:t('p_now')}[v]}</option>`).join('')}</select></label>
+   <label>${t('rh')} <input type="range" id="sr" min="30" max="100" step="1" value="${S.c.rh}"></label>
+   <label>${t('hour')} <input type="range" id="sh" min="0" max="23" step="1" value="${S.c.hour}"></label>`;
+  document.getElementById('gu').innerHTML=`<button class="chip ${S.gu==='all'?'on':''}" data-g="all">${t('all')}</button>`+D.gu.map(g=>`<button class="chip ${S.gu===g.ko?'on':''}" data-g="${g.ko}">${S.lang==='en'?g.en:g.ko}</button>`).join('');
+  document.getElementById('tabs').innerHTML=['bus','drive','notice'].map(k=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${t(k)}</button>`).join('');
+  const exs=[['충남대산학연','108'],['천동휴먼시아','512'],['샛고개','34']];
+  document.getElementById('ex').innerHTML=(S.tab==='bus'?`<span>${t('ex')}:</span>`+exs.map((e,i)=>{const s=D.stops.find(x=>x.name===e[0]&&x.route===e[1]);return `<button class="chip" data-ex="${s.node}|${s.route}">${i+1}. ${esc(nm(s))} · ${e[1]}</button>`}).join(''):'');
+  document.getElementById('foot').innerHTML=t('foot');
+}
+function stopStatus(s){if(S.mode==='replay')return[3,t('confirmed')];const r=risk(sec(s.section));return[r,t('pred')[r]]}
+function renderList(){
+  const el=document.getElementById('list');const inGu=x=>S.gu==='all'||x.gu===S.gu;
+  document.getElementById('grid').style.display=S.tab==='notice'?'none':'';
+  document.getElementById('detail').style.display=S.tab==='notice'?'none':'';
+  document.getElementById('noticeTab').style.display=S.tab==='notice'?'':'none';
+  if(S.tab==='bus'){
+    const st=D.stops.filter(inGu);const by={};st.forEach(s=>{const g=(by[s.route]=by[s.route]||[]);if(S.sel===s.node+'|'+s.route||!g.some(x=>x.name===s.name))g.push(s)});
+    el.innerHTML=Object.keys(by).sort((a,b)=>a-b).map(r=>`<div class="grp"><span>${r}${S.lang==='en'?'':'번'}</span><span class="note">${t('int')(by[r][0].interval)}</span></div>`+by[r].map(s=>{const[rk,tx]=stopStatus(s);return `<button class="item ${S.sel===s.node+'|'+s.route?'on':''}" data-stop="${s.node}|${s.route}"><span>${esc(nm(s))}<small>${guName(s.gu)}</small></span>${tag(rk,tx)}</button>`}).join('')).join('')||`<div class="empty">${t('nothing')}</div>`;
+  }else if(S.tab==='drive'){
+    const ss=D.sections.filter(inGu).sort((a,b)=>risk(b)-risk(a)||(a.rank||9)-(b.rank||9)||b.ai.v-a.ai.v);
+    el.innerHTML=`<div class="grp"><span>${t('driveTitle')}</span></div>`+(ss.map(s=>`<button class="item ${S.sel===s.id?'on':''}" data-sec="${s.id}"><span>${esc(nm(s))}<small>${guName(s.gu)} · ${esc(S.lang==='en'?s.ai.tag_en:s.ai.tag)}</small><small>${t('secReason')(s)}</small>${s.rank?`<small><b>${t('top')} ${s.rank}</b></small>`:''}</span>${tag(risk(s),t('risk')[risk(s)])}</button>`).join('')||`<div class="empty">${t('nothing')}</div>`);
+  }
+}
+function renderMap(){
+  Object.values(layers).forEach(l=>l.remove());layers={};
+  layers.gu=L.geoJSON({type:'FeatureCollection',features:D.gu.map(g=>({type:'Feature',properties:{ko:g.ko},geometry:{type:'MultiPolygon',coordinates:g.rings.map(r=>[r])}}))},{style:f=>({color:'#5B6A72',weight:f.properties.ko===S.gu?2.5:1,fillColor:'#00928F',fillOpacity:f.properties.ko===S.gu?0.08:0}),onEachFeature:(f,l)=>l.on('click',()=>{S.gu=f.properties.ko;S.sel=null;render();fit()})}).addTo(map);
+  layers.sec=L.layerGroup(D.sections.map(s=>{const r=risk(s);const o={color:RC[S.mode==='replay'&&S.tab==='bus'?3:r],weight:S.sel===s.id?9:6,opacity:.9};
+    const l=s.path.length>1?L.polyline(s.path,o):L.circleMarker(s.path[0],{...o,radius:8,fillOpacity:.9});
+    return l.bindTooltip(`${esc(nm(s))} · ${t('riskOf')} ${t('risk')[r]}`).on('click',()=>{S.tab='drive';S.sel=s.id;render()})})).addTo(map);
+  if(S.tab==='bus'){
+    layers.st=L.layerGroup(D.stops.filter(s=>S.gu==='all'||s.gu===S.gu).map(s=>{const[rk]=stopStatus(s);return L.circleMarker([s.lat,s.lng],{radius:5,color:'#fff',weight:1,fillColor:RC[rk],fillOpacity:1}).bindTooltip(`${esc(nm(s))} · ${s.route}`).on('click',()=>{S.sel=s.node+'|'+s.route;render()})})).addTo(map);
+    const s=selStop();if(s){const g=[L.circleMarker([s.lat,s.lng],{radius:10,color:'#202D3A',weight:3,fillColor:RC[stopStatus(s)[0]],fillOpacity:1})];
+      s.alts.forEach(a=>{g.push(L.polyline([[s.lat,s.lng],[a.lat,a.lng]],{color:'#006C6A',weight:3,dashArray:'6 6'}));g.push(L.circleMarker([a.lat,a.lng],{radius:9,color:'#006C6A',weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(nm(a)),{permanent:true,direction:'top'}))});
+      layers.selL=L.featureGroup(g).addTo(map);map.fitBounds(layers.selL.getBounds().pad(0.6),{maxZoom:16})}
+  }else{const s=D.sections.find(x=>x.id===S.sel);if(s)map.fitBounds(L.latLngBounds(s.path).pad(1.2),{maxZoom:15})}
+}
+function fit(){const pts=(S.gu==='all'?D.gu:D.gu.filter(g=>g.ko===S.gu)).flatMap(g=>g.rings.flatMap(r=>r.map(p=>[p[1],p[0]])));map.fitBounds(L.latLngBounds(pts))}
+const selStop=()=>S.tab==='bus'&&S.sel?D.stops.find(s=>s.node+'|'+s.route===S.sel):null;
+function renderDetail(){
+  const el=document.getElementById('detail');
+  if(S.tab==='bus'){const s=selStop();if(!s){el.innerHTML=`<div class="card note">${t('clickHint')}</div>`;return}
+    const[rk,tx]=stopStatus(s),c=S.mode==='replay',se=sec(s.section);
+    el.innerHTML=`<div class="card"><h2>${esc(nm(s))} · ${c?t('stopTitleC')(s.route):t('stopTitleP')(s.route)}</h2>${tag(rk,tx)} <span class="note">${esc(nm(se))} · ${t('secReason')(se)}</span>
+     <h3>${t('noticeLine')}</h3><div class="quote">${s.route}번 : ${esc(s.raw)}</div>${s.note?`<div class="note">${t('aiFix')}: ${esc(s.note)}</div>`:''}
+     <p>${t('wait')(Math.round(s.interval/2),s.interval)}</p>
+     <h3>${t('alt')}</h3>${s.alts.length?s.alts.map(a=>`<div class="alt"><b>${esc(nm(a))}</b>${a.both?` (${t('both')})`:''} · ${t('m')(a.m)}<br>${a.routes.map(r=>`${r.no}${S.lang==='en'?'':'번'}${r.interval?` (${t('int')(r.interval)})`:''}`).join(' · ')}</div>`).join('')+`<div class="note">${t('altNote')}</div>`:`<p class="no">${t('noAlt')}</p>`}</div>`;
+  }else if(S.tab==='drive'){const s=D.sections.find(x=>x.id===S.sel);
+    let h='';if(s){const ss=D.stops.filter(x=>x.section===s.id),seen=new Set(),u=ss.filter(x=>!seen.has(x.name)&&seen.add(x.name));
+      h=`<h2>${esc(nm(s))} ${tag(risk(s),t('riskOf')+' '+t('risk')[risk(s)])}</h2><p>${guName(s.gu)} · ${esc(S.lang==='en'?s.ai.tag_en:s.ai.tag)}<br>${t('secReason')(s)}${s.commute!=null?'<br>'+t('ride')(s):''}</p>
+       <h3>${t('busChg')}</h3>${D.parsed.filter(p=>s.routes.includes(p.route)).map(p=>`<div class="quote">${p.route}번 : ${esc(p.raw)}</div>`).join('')}
+       <h3>${t('secStops')}</h3><table>${u.map(x=>`<tr><td><b>${esc(nm(x))}</b></td><td>${x.alts.length?x.alts.map(a=>`${esc(nm(a))} · ${t('m')(a.m)} · ${a.routes.slice(0,4).map(r=>r.no).join(', ')}`).join('<br>'):`<span class="no">${t('none800')}</span>`}</td></tr>`).join('')}</table><p class="note">${t('altNote')}</p>`}
+    el.innerHTML=`<div class="card">${h}<div class="note">${t('driveNote')}</div></div>`}
+  const n=document.getElementById('noticeTab');
+  n.innerHTML=`<div class="two" style="padding:14px 0"><div><h3 style="margin:0 0 6px">${t('orig')}</h3><pre>${esc(D.notice.noon)}</pre><p class="note"><a href="${D.notice.url}" target="_blank" rel="noopener">${esc(D.notice.title)}</a></p></div>
+   <div><h3 style="margin:0 0 6px">${t('parsed')}</h3><table><tr><th>${t('route')}</th><th>${t('line')}</th><th>${t('found')}</th><th>${t('fix')}</th></tr>${D.parsed.map(p=>`<tr><td><b>${p.route}</b></td><td>${esc(p.raw)}</td><td>${D.stops.filter(s=>s.route===p.route).length}</td><td class="note">${esc(p.note)}</td></tr>`).join('')}</table>
+   <h3>${t('rules')}</h3><ul>${(S.lang==='en'?D.matrix.rules_en:D.matrix.rules_ko).map(r=>`<li>${esc(r)}</li>`).join('')}</ul><h3>${t('bt')}</h3><p>${t('btText')(D.history.stats)}</p><table><tr><th>${t('btDate')}</th><th>${t('btN')}</th><th>${t('btL')}</th></tr>${D.history.notices.map(n=>`<tr><td><a href="https://www.daejeonbus.or.kr/sub0501view.do?boardSeq=${n.seq}" target="_blank" rel="noopener">${n.date}</a></td><td>${n.n}</td><td>${tag(n.level,n.level)}</td></tr>`).join('')}</table></div></div>`;
+}
+function render(){renderHead();renderList();renderMap();renderDetail();const o=document.querySelector('#list .item.on');if(o)o.scrollIntoView({block:'nearest'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.l){S.lang=d.l}else if(d.m){S.mode=d.m}else if(d.g){S.gu=d.g;S.sel=null;render();fit();return}else if(d.t){S.tab=d.t;S.sel=null}
+  else if(d.ex){S.mode='replay';S.sel=d.ex;S.gu='all'}else if(d.top){S.tab='drive';S.sel=d.top;S.gu='all'}else if(d.stop){S.sel=d.stop}else if(d.sec){S.sel=d.sec}else return;render()});
+document.addEventListener('input',e=>{const id=e.target.id;if(!['st','sp','sr','sh'].includes(id))return;
+  S.c={t:+document.getElementById('st').value,p:document.getElementById('sp').value,rh:+document.getElementById('sr').value,hour:+document.getElementById('sh').value};
+  const f=document.activeElement&&document.activeElement.id;renderHead();renderList();renderMap();renderDetail();if(f){const x=document.getElementById(f);if(x)x.focus()}});
+async function weather(){try{
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.35&longitude=127.385&hourly=temperature_2m,precipitation,snowfall,relative_humidity_2m&past_days=1&forecast_days=2&timezone=Asia%2FSeoul');const h=(await r.json()).hourly;
+  const nowS=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,13).replace(' ','T')+':00';let i=h.time.indexOf(nowS);if(i<0)i=24;
+  const fz=j=>j>=0&&((h.snowfall[j]||0)>0||((h.precipitation[j]||0)>0&&h.temperature_2m[j]<=1)),any=(a,b,f)=>{for(let j=a;j<=b;j++)if(f(j))return true;return false};
+  const at=k=>({t:h.temperature_2m[k],p:any(k-2,k,fz)?'now':any(k-23,k,fz)?'24':any(k-23,k,j=>j>=0&&(h.precipitation[j]||0)>0)?'wet':'none',rh:h.relative_humidity_2m[k],hour:+h.time[k].slice(11,13)});
+  S.live=at(i);let best={l:0,h:''};for(let k=i+1;k<Math.min(h.time.length,i+25);k++){const l=level(at(k));if(l>best.l)best={l,h:h.time[k].slice(5,16).replace('T',' ')}}S.ahead=best;
+ }catch(e){S.wfail=true}render()}
+(d=>{D=d;map=L.map('map',{scrollWheelZoom:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);render();fit();weather()})(window.APP_DATA);
+</script>
+</body>
+</html>
