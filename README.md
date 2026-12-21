@@ -3,7 +3,9 @@
 길이 언 날, 대전의 버스와 도로를 미리 알려 주는 웹 서비스입니다.
 [AI프렌즈] 대전 × AI 120분 해커톤(2026-12-21)에서 팀 직빵이 만들었습니다.
 
-**접속 주소: https://dongchan.github.io/261221_DXAI/**
+**접속 주소: https://eoreotsyu.vercel.app/**
+
+같은 화면이 https://dongchan.github.io/261221_DXAI/ 에도 올라가 있습니다. 한쪽이 열리지 않는 네트워크에서는 다른 쪽을 쓰세요.
 
 설치 없이 PC와 휴대폰 브라우저에서 열립니다. 한국어와 English를 지원합니다.
 
@@ -76,4 +78,4 @@ tools/          자료를 받고 만드는 스크립트
 
 ## In English
 
-**Eoreotsyu!** ("It's frozen!" in the Daejeon dialect) tells people in Daejeon, Korea, which bus stops are skipped on icy days, where to board instead, and which road sections may become dangerous as they freeze. Open https://dongchan.github.io/261221_DXAI/ and switch to English at the top right. The ice forecast is an AI judgment built from last winter's bus notices, hourly weather and elevation. It is not based on crash statistics.
+**Eoreotsyu!** ("It's frozen!" in the Daejeon dialect) tells people in Daejeon, Korea, which bus stops are skipped on icy days, where to board instead, and which road sections may become dangerous as they freeze. Open https://eoreotsyu.vercel.app/ (mirror: https://dongchan.github.io/261221_DXAI/) and switch to English at the top right. The ice forecast is an AI judgment built from last winter's bus notices, hourly weather and elevation. It is not based on crash statistics.

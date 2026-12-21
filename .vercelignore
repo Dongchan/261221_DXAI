@@ -1,0 +1,8 @@
+Plan/
+Plan_Inst.md
+Plan_revised_inst.md
+Reference/
+tools/
+.playwright-mcp/
+.git/
+__pycache__/
