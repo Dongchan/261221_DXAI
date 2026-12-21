@@ -5,7 +5,7 @@
 
 **접속 주소: https://eoreotsyu.vercel.app/**
 
-같은 화면이 https://dongchan.github.io/261221_DXAI/ 에도 올라가 있습니다. 한쪽이 열리지 않는 네트워크에서는 다른 쪽을 쓰세요.
+같은 화면이 https://dongchan.github.io/261221_DXAI/ 와 https://dxai-eoreotsyu-1221.web.app/ (Firebase) 에도 올라가 있습니다. 한쪽이 열리지 않는 네트워크에서는 다른 쪽을 쓰세요.
 
 설치 없이 PC와 휴대폰 브라우저에서 열립니다. 한국어와 English를 지원합니다.
 
