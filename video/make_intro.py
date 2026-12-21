@@ -9,7 +9,7 @@ TMP = tempfile.mkdtemp(prefix="eoreotsyu_")
 CSS = """
 #vcard{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;justify-content:center;padding:0 90px;font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;transition:opacity .45s;opacity:0;pointer-events:none}
 #vcard.on{opacity:1}
-#vcard h1{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;font-size:120px;margin:0;line-height:1.05}
+#vcard h1{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;font-size:120px;margin:0;line-height:1.05;color:inherit}
 #vcard h2{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;font-size:54px;margin:0 0 22px;line-height:1.2}
 #vcard p{font-size:30px;line-height:1.5;margin:8px 0}
 #vcard .sm{font-size:21px;opacity:.85}
